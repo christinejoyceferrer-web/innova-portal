@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Innova International | Portal</title>
+    <style>
+        :root { 
+            --innova-dark-gray: #333333; 
+            --innova-light-gray: #4a4a4a;
+            --innova-yellow: #ffcc00; 
+            --innova-red: #ff4444; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            margin: 0; 
+            background-color: #f4f7f6;
+            background-image: linear-gradient(rgba(244, 247, 246, 0.94), rgba(244, 247, 246, 0.94)), url('https://i.postimg.cc/B6FKxDkv/logo.jpg');
+            background-repeat: repeat;
+            background-size: 200px;
+            background-attachment: fixed;
+        }
+
+        /* --- ADMIN INTERFACE --- */
+        .admin-controls {
+            position: fixed; top: 20px; right: 20px; z-index: 10000;
+            display: flex; flex-direction: column; align-items: flex-end;
+        }
+
+        #staff-inbox-btn {
+            background: var(--innova-dark-gray);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid var(--innova-yellow);
+            display: none; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        #notif-dot {
+            background: var(--innova-red); color: white; font-size: 12px;
+            min-width: 18px; height: 18px; border-radius: 50%;
+            position: absolute; top: -5px; right: -5px; display: none;
+            border: 2px solid white; text-align: center; line-height: 18px; font-weight: bold;
+        }
+
+        #message-history-panel {
+            width: 350px; max-height: 500px; background: white; border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3); margin-top: 15px; display: none;
+            border: 1px solid #ddd; overflow: hidden;
+        }
+
+        .panel-header {
+            background: var(--innova-dark-gray); color: white; padding: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 3px solid var(--innova-yellow);
+        }
+
+        /* --- BANNER --- */
+        .header { 
+            background: var(--innova-dark-gray);
+            width: 100%;
+            padding: 50px 20px; 
+            border-bottom: 6px solid var(--innova-yellow); 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+            box-sizing: border-box;
+        }
+
+        .header-logo-original {
+            width: auto; height: 110px; margin-bottom: 15px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); 
+            object-fit: contain;
+        }
+
+        .header h1 {
+            color: white; margin: 0;
+            font-family: 'Sasson', 'Sasson Primary', 'Segoe UI', sans-serif;
+            font-size: clamp(20px, 5vw, 42px); 
+            white-space: nowrap; text-transform: uppercase; font-weight: 500;
+        }
+
+        .header p {
+            color: var(--innova-yellow); margin: 8px 0 0; font-size: 18px;
+            font-weight: bold; letter-spacing: 10px; text-transform: uppercase; padding-left: 10px; 
+        }
+
+        /* --- LAYOUT --- */
+        .container { max-width: 500px; margin: -25px auto 50px; padding: 0 15px; position: relative; }
+        .nav-tabs { display: flex; background: white; border-radius: 12px; padding: 6px; margin-bottom: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .tab { flex: 1; padding: 14px; text-align: center; cursor: pointer; font-weight: bold; color: #888; border-radius: 8px; transition: 0.2s; }
+        .tab.active { background: var(--innova-yellow); color: var(--innova-dark-gray); }
+        .screen { display: none; }
+        .active-screen { display: block !important; }
+
+        .card { background: rgba(255, 255, 255, 0.98); padding: 25px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 6px solid var(--innova-yellow); position: relative; }
+        
+        .del-btn { 
+            display: none; position: absolute; top: 15px; right: 15px; 
+            background: var(--innova-red); color: white; border: none; 
+            padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold;
+        }
+
+        input, textarea { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+        .btn { background: var(--innova-dark-gray); color: white; border: none; padding: 16px; width: 100%; font-weight: bold; cursor: pointer; border-radius: 8px; font-size: 16px; transition: 0.2s; }
+        .btn:hover { background: #000; }
+        .footer-link { text-align: center; margin-top: 40px; font-size: 11px; color: #555; cursor: pointer; text-transform: uppercase; font-weight: bold; }
+        
+        .security-section { border-top: 1px solid #555; margin-top: 20px; padding-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="admin-controls">
+    <div id="staff-inbox-btn" onclick="toggleHistory()">
+        📫 Inbox <span id="notif-dot">0</span>
+    </div>
+    <div id="message-history-panel">
+        <div class="panel-header">
+            <b>Student Inquiries</b>
+            <span onclick="toggleHistory()" style="cursor:pointer; font-size:24px;">&times;</span>
+        </div>
+        <div id="history-list" style="padding: 15px; overflow-y: auto; max-height: 400px;"></div>
+    </div>
+</div>
+
+<div class="header">
+    <img src="https://i.postimg.cc/B6FKxDkv/logo.jpg" class="header-logo-original">
+    <div class="header-text-box">
+        <h1>Innova International English School</h1>
+        <p>IIES</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="nav-tabs">
+        <div class="tab active" onclick="show('board-scr', this)">Bulletin</div>
+        <div class="tab" onclick="show('contact-scr', this)">Contact</div>
+    </div>
+
+    <div id="board-scr" class="screen active-screen"><div id="feed"></div></div>
+
+    <div id="contact-scr" class="screen">
+        <div class="card">
+            <h3 style="margin-top:0;">Support Inquiry</h3>
+            <input type="text" id="name" placeholder="Student Name">
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="lvl" placeholder="Year">
+                <input type="text" id="cls" placeholder="Class">
+            </div>
+            <textarea id="msg" rows="5" placeholder="How can we help you?"></textarea>
+            <button class="btn" onclick="send()">Send Message</button>
+        </div>
+    </div>
+
+    <div id="admin-scr" class="screen">
+        <div class="card" style="background: var(--innova-dark-gray); color: white;">
+            <h3 style="color: var(--innova-yellow); margin-top:0;">Post Announcement</h3>
+            <input type="text" id="pT" placeholder="Headline">
+            <textarea id="pC" placeholder="Write message..."></textarea>
+            <button class="btn" style="background: var(--innova-yellow); color: black;" onclick="post()">Publish</button>
+            
+            <div class="security-section">
+                <h4 style="color: var(--innova-yellow); margin-bottom:10px;">Security Settings</h4>
+                <input type="password" id="newPIN" placeholder="New Access PIN" style="color: black;">
+                <button class="btn" style="background: #555; font-size:14px; padding:10px;" onclick="updatePIN()">Change PIN</button>
+            </div>
+
+            <button class="btn" style="background: var(--innova-light-gray); margin-top:20px;" onclick="location.reload()">Log Out</button>
+        </div>
+    </div>
+
+    <div class="footer-link" onclick="login()">— Staff Dashboard —</div>
+</div>
+
+<script>
+    let isAdmin = false;
+
+    window.onload = function() { renderFeed(); updateBadge(); };
+
+    function show(scr, el) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(scr).classList.add('active-screen');
+        if(el) el.classList.add('active');
+        document.getElementById('message-history-panel').style.display = 'none';
+    }
+
+    // --- ANNOUNCEMENT LOGIC ---
+    function renderFeed() {
+        const feed = document.getElementById('feed');
+        const posts = JSON.parse(localStorage.getItem('innova_posts') || '[]');
+        feed.innerHTML = posts.length ? "" : "<p style='text-align:center; color:#888;'>No announcements.</p>";
+        posts.forEach((p, index) => { 
+            feed.innerHTML += `
+                <div class="card">
+                    <button class="del-btn" style="display:${isAdmin ? 'block' : 'none'}" onclick="deletePost(${index})">DELETE</button>
+                    <h3>${p.t}</h3>
+                    <p>${p.c}</p>
+                    <small style="color:#999;">${p.date}</small>
+                </div>`; 
+        });
+    }
+
+    function post() {
+        const t = document.getElementById('pT').value, c = document.getElementById('pC').value;
+        if(!t || !c) return alert("Fill fields!");
+        let posts = JSON.parse(localStorage.getItem('innova_posts') || '[]');
+        posts.unshift({t, c, date: new Date().toLocaleDateString()});
+        localStorage.setItem('innova_posts', JSON.stringify(posts));
+        alert("Published!"); renderFeed(); show('board-scr', document.querySelectorAll('.tab')[0]);
+    }
+
+    function deletePost(index) {
+        if(confirm("Delete this announcement?")) {
+            let posts = JSON.parse(localStorage.getItem('innova_posts') || '[]');
+            posts.splice(index, 1);
+            localStorage.setItem('innova_posts', JSON.stringify(posts));
+            renderFeed();
+        }
+    }
+
+    // --- SECURITY LOGIC ---
+    function updatePIN() {
+        const newPin = document.getElementById('newPIN').value;
+        if(newPin.length < 4) return alert("PIN must be at least 4 characters.");
+        localStorage.setItem('innova_admin_pin', newPin);
+        alert("PIN updated successfully!");
+        document.getElementById('newPIN').value = "";
+    }
+
+    function login() { 
+        const correctPIN = localStorage.getItem('innova_admin_pin') || "innova2026";
+        if(prompt("Staff PIN:") === correctPIN) { 
+            isAdmin = true;
+            show('admin-scr'); 
+            document.getElementById('staff-inbox-btn').style.display = 'block';
+            renderFeed();
+        } else {
+            alert("Invalid Access PIN.");
+        }
+    }
+
+    // --- MESSAGE LOGIC ---
+    function send() {
+        const n = document.getElementById('name').value, m = document.getElementById('msg').value;
+        const l = document.getElementById('lvl').value, c = document.getElementById('cls').value;
+        if(!n || !m) return alert("Please enter Student Name and Message.");
+        let inbox = JSON.parse(localStorage.getItem('innova_inbox') || '[]');
+        inbox.unshift({n, l, c, m, time: new Date().toLocaleString()});
+        localStorage.setItem('innova_inbox', JSON.stringify(inbox));
+        alert("Message sent!"); location.reload();
+    }
+
+    function toggleHistory() {
+        const panel = document.getElementById('message-history-panel');
+        if(panel.style.display === 'block') { panel.style.display = 'none'; }
+        else {
+            panel.style.display = 'block';
+            renderHistory();
+            const msgs = JSON.parse(localStorage.getItem('innova_inbox') || '[]');
+            localStorage.setItem('last_read_count', msgs.length);
+            updateBadge();
+        }
+    }
+
+    function renderHistory() {
+        const msgs = JSON.parse(localStorage.getItem('innova_inbox') || '[]');
+        const list = document.getElementById('history-list');
+        list.innerHTML = msgs.length ? "" : "<p style='text-align:center; color:#888;'>No messages.</p>";
+        msgs.forEach(x => {
+            list.innerHTML += `<div style="border-bottom:1px solid #eee; padding:12px 0;"><div style="display:flex; justify-content:space-between; font-weight:bold; font-size:13px;"><span>${x.n}</span><span style="color:var(--innova-yellow);">${x.l}-${x.c}</span></div><div style="font-size:14px; margin:5px 0; color:#333;">${x.m}</div><div style="font-size:10px; color:#999;">${x.time}</div></div>`;
+        });
+    }
+
+    function updateBadge() {
+        const msgs = JSON.parse(localStorage.getItem('innova_inbox') || '[]');
+        const lastRead = parseInt(localStorage.getItem('last_read_count') || '0');
+        const unread = msgs.length - lastRead;
+        const dot = document.getElementById('notif-dot');
+        dot.style.display = unread > 0 ? 'block' : 'none';
+        dot.innerText = unread;
+    }
+</script>
+
+</body>
+</html>
